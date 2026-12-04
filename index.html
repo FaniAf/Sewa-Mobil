@@ -1423,14 +1423,14 @@
                         </p>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-3 shrink-0">
+                    <div class="grid grid-cols-2 sm:flex sm:items-center gap-2.5 sm:gap-3 shrink-0 w-full lg:w-auto">
                         <button type="button" onclick="pesanUnitAktif()"
-                                class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm shadow-lg shadow-emerald-500/25 transition-all cursor-pointer">
-                            <span>Konsultasi via WhatsApp</span>
+                                class="inline-flex items-center justify-center gap-1.5 px-4 sm:px-6 py-3 sm:py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm whitespace-nowrap shadow-lg shadow-emerald-500/25 transition-all cursor-pointer">
+                            <span>Konsultasi</span>
                             <span aria-hidden="true">↗</span>
                         </button>
                         <a href="#armada"
-                           class="inline-flex items-center justify-center px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm transition-all">
+                           class="inline-flex items-center justify-center px-4 sm:px-5 py-3 sm:py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-xs sm:text-sm whitespace-nowrap transition-all">
                             Lihat Armada
                         </a>
                     </div>
@@ -1448,10 +1448,10 @@
 
         <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+            <div class="grid grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 pb-12 border-b border-white/10">
 
                 <!-- Kolom 1: Brand & Deskripsi -->
-                <div class="lg:col-span-4">
+                <div class="col-span-2 lg:col-span-4">
                     <a href="#heroParallaxStage" class="inline-flex items-center gap-2.5 group">
                         <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shadow-emerald-600/30 group-hover:bg-emerald-500 transition-colors">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -1474,7 +1474,7 @@
                 </div>
 
                 <!-- Kolom 2: Navigasi Halaman -->
-                <div class="lg:col-span-2">
+                <div class="col-span-1 lg:col-span-2">
                     <h4 class="text-xs font-semibold uppercase tracking-[0.16em] text-white">Navigasi</h4>
                     <ul class="mt-4 space-y-2.5 text-xs sm:text-sm">
                         <li><a href="#heroParallaxStage" class="text-slate-400 hover:text-emerald-400 transition-colors">Beranda</a></li>
@@ -1488,7 +1488,7 @@
                 </div>
 
                 <!-- Kolom 3: Layanan & Titik Jemput -->
-                <div class="lg:col-span-3">
+                <div class="col-span-1 lg:col-span-3">
                     <h4 class="text-xs font-semibold uppercase tracking-[0.16em] text-white">Layanan &amp; Jemput</h4>
                     <ul class="mt-4 space-y-2.5 text-xs sm:text-sm text-slate-400">
                         <li>Sewa Mobil + Driver Lokal</li>
@@ -1499,8 +1499,8 @@
                     </ul>
                 </div>
 
-                <!-- Kolom 4: Kontak Cepat -->
-                <div class="lg:col-span-3">
+                <!-- Kolom 4: Kontak Cepat (Center di Mobile, Left di Desktop) -->
+                <div class="col-span-2 lg:col-span-3 text-center lg:text-left flex flex-col items-center lg:items-start">
                     <h4 class="text-xs font-semibold uppercase tracking-[0.16em] text-white">Kontak Admin</h4>
                     <div class="mt-4 space-y-3 text-xs sm:text-sm">
                         <div>
