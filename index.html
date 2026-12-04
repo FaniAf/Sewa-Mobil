@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hero Section Konsep 3 - Interactive Armada & Wisata Parallax</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #ffffff;
+        }
+
+        /* Center-Focus Carousel Armada */
+        .armada-carousel {
+            --offset-x: 130px;
+        }
+        @media (min-width: 640px) {
+            .armada-carousel { --offset-x: 220px; }
+        }
+        @media (min-width: 1024px) {
+            .armada-carousel { --offset-x: 290px; }
+        }
+
+        .car-slide {
+            position: absolute;
+            left: 50%;
+            bottom: 12px;
+            width: 240px;
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.55s ease,
+                        filter 0.55s ease;
+            will-change: transform, opacity;
+        }
+        @media (min-width: 640px) {
+            .car-slide { width: 320px; }
+        }
+        @media (min-width: 1024px) {
+            .car-slide { width: 380px; }
+        }
+
+        .car-slide.is-center {
+            transform: translateX(-50%) translateY(0) scale(1.06);
+            z-index: 30;
+            opacity: 1;
+            filter: grayscale(0%) blur(0px);
+        }
+
+        .car-slide.is-left {
+            transform: translateX(calc(-50% - var(--offset-x))) translateY(-18px) scale(0.74);
+            z-index: 10;
+            opacity: 0.45;
+            filter: grayscale(35%) blur(1px);
+        }
+
+        .car-slide.is-right {
+            transform: translateX(calc(-50% + var(--offset-x))) translateY(-18px) scale(0.74);
+            z-index: 10;
+            opacity: 0.45;
+            filter: grayscale(35%) blur(1px);
+        }
+
+        .car-slide.is-left:hover,
+        .car-slide.is-right:hover {
+            opacity: 0.78;
+            filter: grayscale(10%) blur(0px);
+        }
+
+        .car-slide.is-far-left {
+            transform: translateX(calc(-50% - var(--offset-x) * 1.45)) translateY(-24px) scale(0.55);
+            z-index: 1;
+            opacity: 0;
+            filter: grayscale(50%) blur(2px);
+            pointer-events: none;
+        }
+
+        .car-slide.is-far-right {
+            transform: translateX(calc(-50% + var(--offset-x) * 1.45)) translateY(-24px) scale(0.55);
+            z-index: 1;
+            opacity: 0;
+            filter: grayscale(50%) blur(2px);
+            pointer-events: none;
+        }
+
+        /* Tooltip Harga hanya tampil pada mobil yang aktif di tengah */
+        .car-tooltip {
+            opacity: 0;
+            transform: translateY(10px) scale(0.92);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+        }
+
+        .car-slide.is-center .car-tooltip {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        /* Sorotan lantai hijau lembut di bawah mobil aktif */
+        .car-glow {
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .car-slide.is-center .car-glow {
+            opacity: 1;
+        }
+
+        /* Animasi Mengambang Atas-Bawah untuk Panel Kiri & Kanan */
+        @keyframes floatSideCard {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-9px); }
+        }
+        .float-side-left {
+            animation: floatSideCard 4.6s ease-in-out infinite;
+        }
+        .float-side-right {
+            animation: floatSideCard 4.6s ease-in-out 1.4s infinite;
+        }
+        .float-side-left:hover,
+        .float-side-right:hover {
+            animation-play-state: paused;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR RESPONSIVE START -->
+    <header id="mainHeader" class="fixed top-0 left-0 right-0 z-40 w-full bg-transparent border-b border-transparent transition-all duration-300 ease-out">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between">
+            
+            <!-- Brand / Logo -->
+            <a href="#heroParallaxStage" class="flex items-center gap-2.5 group">
+                <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shadow-emerald-600/30 group-hover:bg-emerald-700 transition-colors">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 17h.01M16 17h.01M3 11l1.5-4.5A2 2 0 016.4 5h11.2a2 2 0 011.9 1.5L21 11m-18 0v6a1 1 0 001 1h1a1 1 0 001-1v-1h12v1a1 1 0 001 1h1a1 1 0 001-1v-6m-18 0h18" />
+                    </svg>
+                </span>
+                <span class="text-lg font-semibold tracking-tight text-slate-900">
+                    Banyuwangi<span class="text-emerald-600">Trans</span>
+                </span>
+            </a>
+
+            <!-- Menu Desktop -->
+            <nav class="hidden md:flex items-center gap-8" aria-label="Navigasi Utama">
+                <a href="#heroParallaxStage" class="text-sm font-medium text-emerald-600 transition-colors">Beranda</a>
+                <a href="#armada" class="text-sm font-medium text-slate-600 hover:text-emerald-600 transition-colors">Armada</a>
+                <a href="#paket-wisata" class="text-sm font-medium text-slate-600 hover:text-emerald-600 transition-colors">Paket Wisata</a>
+                <a href="#cara-sewa" class="text-sm font-medium text-slate-600 hover:text-emerald-600 transition-colors">Cara Sewa</a>
+                <a href="#kontak" class="text-sm font-medium text-slate-600 hover:text-emerald-600 transition-colors">Kontak</a>
+            </nav>
+
+            <!-- CTA Desktop & Hamburger Mobile -->
+            <div class="flex items-center gap-3">
+                <button type="button" onclick="pesanUnitAktif()" class="hidden md:inline-flex items-center justify-center bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-5 py-2.5 rounded-full shadow-sm shadow-emerald-600/25 transition-all cursor-pointer">
+                    Konsultasi
+                </button>
+
+                <button id="mobileMenuBtn" type="button" onclick="openMobileMenu()" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 text-slate-700 hover:text-emerald-600 hover:border-emerald-300 transition-colors cursor-pointer" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobileOffcanvas">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- MOBILE OFF-CANVAS FULL-WIDTH -->
+    <div id="mobileOffcanvas" class="fixed inset-0 z-50 w-full h-full bg-white md:hidden translate-x-full transition-transform duration-300 ease-out flex flex-col" aria-hidden="true">
+        
+        <!-- Header Off-Canvas -->
+        <div class="px-5 h-16 flex items-center justify-between border-b border-slate-100">
+            <a href="#heroParallaxStage" onclick="closeMobileMenu()" class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 17h.01M16 17h.01M3 11l1.5-4.5A2 2 0 016.4 5h11.2a2 2 0 011.9 1.5L21 11m-18 0v6a1 1 0 001 1h1a1 1 0 001-1v-1h12v1a1 1 0 001 1h1a1 1 0 001-1v-6m-18 0h18" />
+                    </svg>
+                </span>
+                <span class="text-lg font-semibold tracking-tight text-slate-900">
+                    Banyuwangi<span class="text-emerald-600">Trans</span>
+                </span>
+            </a>
+
+            <button type="button" onclick="closeMobileMenu()" class="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 text-slate-700 hover:text-emerald-600 hover:border-emerald-300 transition-colors cursor-pointer" aria-label="Tutup menu navigasi">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Daftar Menu Mobile Full-Width -->
+        <nav class="flex-1 overflow-y-auto px-5 py-6 flex flex-col gap-2" aria-label="Navigasi Mobile">
+            <a href="#heroParallaxStage" onclick="closeMobileMenu()" class="flex items-center justify-between px-4 py-3.5 rounded-xl bg-emerald-50 text-emerald-700 font-semibold text-base">
+                <span>Beranda</span>
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+            </a>
+            <a href="#armada" onclick="closeMobileMenu()" class="flex items-center justify-between px-4 py-3.5 rounded-xl text-slate-700 hover:bg-emerald-50/70 hover:text-emerald-700 font-medium text-base transition-colors">
+                <span>Armada</span>
+            </a>
+            <a href="#paket-wisata" onclick="closeMobileMenu()" class="flex items-center justify-between px-4 py-3.5 rounded-xl text-slate-700 hover:bg-emerald-50/70 hover:text-emerald-700 font-medium text-base transition-colors">
+                <span>Paket Wisata</span>
+            </a>
+            <a href="#cara-sewa" onclick="closeMobileMenu()" class="flex items-center justify-between px-4 py-3.5 rounded-xl text-slate-700 hover:bg-emerald-50/70 hover:text-emerald-700 font-medium text-base transition-colors">
+                <span>Cara Sewa</span>
+            </a>
+            <a href="#kontak" onclick="closeMobileMenu()" class="flex items-center justify-between px-4 py-3.5 rounded-xl text-slate-700 hover:bg-emerald-50/70 hover:text-emerald-700 font-medium text-base transition-colors">
+                <span>Kontak</span>
+            </a>
+        </nav>
+
+        <!-- Footer CTA Off-Canvas -->
+        <div class="p-5 border-t border-slate-100 bg-slate-50/70 space-y-3">
+            <button type="button" onclick="closeMobileMenu(); pesanUnitAktif();" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-base py-3.5 rounded-full shadow-md shadow-emerald-600/25 transition-colors cursor-pointer">
+                Konsultasi
+            </button>
+            <p class="text-center text-xs text-slate-500 font-medium">
+                Layanan 24 Jam • Sewa Mobil &amp; Wisata Banyuwangi
+            </p>
+        </div>
+
+    </div>
+    <!-- NAVBAR RESPONSIVE END -->
+
+    <!-- HERO SECTION KONSEP 3 START -->
+    <section id="heroParallaxStage" class="relative overflow-x-clip bg-gradient-to-b from-slate-100/80 via-emerald-50/40 to-white pt-24 pb-16 lg:pt-28 lg:pb-20">
+        
+        <!-- Latar Belakang Siluet Peta / Pemandangan Banyuwangi Ultra-Halus + Gradasi Shadow Tipis -->
+        <div class="absolute inset-0 pointer-events-none overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1588668214407-6ea9a6d8c272?q=80&w=2071&auto=format&fit=crop" 
+                 alt="Latar Alam Banyuwangi" 
+                 class="w-full h-[520px] object-cover object-center opacity-[0.07]">
+            <div class="absolute inset-0 bg-gradient-to-b from-slate-900/[0.03] via-white/65 to-white"></div>
+            <div class="absolute inset-0 bg-[radial-gradient(ellipse_75%_50%_at_50%_18%,rgba(16,185,129,0.08),transparent_70%),radial-gradient(ellipse_65%_35%_at_50%_86%,rgba(15,23,42,0.06),transparent_75%)]"></div>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Track Sticky Hero untuk Card Kiri & Kanan (Berhenti tepat di atas mobil samping) -->
+            <div class="hidden lg:grid lg:grid-cols-12 gap-6 lg:absolute lg:top-0 lg:bottom-56 lg:inset-x-8 lg:z-40 pointer-events-none">
+                
+                <!-- SISI KIRI (Desktop): Spesifikasi Unit Aktif (Sinkron dengan Carousel) -->
+                <div class="lg:col-span-3 h-full">
+                    <div class="lg:sticky lg:top-24 lg:mt-28 pointer-events-auto">
+                        <div class="float-side-left bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-2xl p-4 shadow-[0_16px_34px_-8px_rgba(15,23,42,0.09)]">
+                            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+                                <span class="text-xs font-semibold text-slate-800">Spesifikasi Unit</span>
+                                <span id="specUnitBadge" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-full">Innova Reborn</span>
+                            </div>
+
+                            <div class="space-y-2 text-xs">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-slate-500">Transmisi</span>
+                                    <span id="specTransmisi" class="font-semibold text-slate-800">Matic / Manual</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-slate-500">Bagasi</span>
+                                    <span id="specBagasi" class="font-semibold text-slate-800">4 Koper Besar</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-slate-500">Pendingin</span>
+                                    <span id="specAc" class="font-semibold text-slate-800">Double Blower</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-slate-500">Layanan</span>
+                                    <span id="specLayanan" class="font-semibold text-emerald-600">Driver Lokal</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-6"></div>
+
+                <!-- SISI KANAN (Desktop): Keunggulan & Rekomendasi Rute (Sinkron dengan Carousel) -->
+                <div class="lg:col-span-3 h-full">
+                    <div class="lg:sticky lg:top-24 lg:mt-28 pointer-events-auto">
+                        <div class="float-side-right bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-2xl p-4 shadow-[0_16px_34px_-8px_rgba(15,23,42,0.09)]">
+                            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+                                <span class="text-xs font-semibold text-slate-800">Cocok Untuk Rute</span>
+                                <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-full">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Ready
+                                </span>
+                            </div>
+
+                            <ul id="unitHighlightList" class="space-y-2 text-xs text-slate-600">
+                                <li class="flex items-center gap-2">
+                                    <span class="text-emerald-600 font-bold">✓</span>
+                                    <span>Tangguh di tanjakan Kawah Ijen</span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <span class="text-emerald-600 font-bold">✓</span>
+                                    <span>Kabin senyap &amp; suspensi empuk</span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <span class="text-emerald-600 font-bold">✓</span>
+                                    <span>Free jemput Bandara BWX</span>
+                                </li>
+                            </ul>
+
+                            <p id="unitTagline" class="mt-3 pt-2.5 border-t border-slate-100 text-[11px] font-medium text-emerald-700">
+                                ★ Pilihan favorit wisatawan keluarga
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 1. Header Teks Utama + CTA + Trust Strip -->
+            <div class="text-center max-w-2xl mx-auto">
+                    
+                    <h1 class="text-3xl sm:text-5xl lg:text-[52px] font-semibold text-slate-900 tracking-tight leading-[1.12]">
+                        Perjalanan Nyaman.<br>
+                        Eksplorasi <span class="text-emerald-600">Tanpa Batas.</span>
+                    </h1>
+                    
+                    <p class="mt-4 text-slate-600 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+                        Unit terawat dengan driver lokal berpengalaman untuk sewa harian, antar-jemput bandara, hingga wisata alam Banyuwangi.
+                    </p>
+
+                    <!-- Tombol CTA Utama & Sekunder -->
+                    <div class="mt-6 flex flex-wrap items-center justify-center gap-4 sm:gap-6">
+                        <button type="button" onclick="pesanUnitAktif()" class="inline-flex items-center justify-center bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm sm:text-base px-8 py-3.5 rounded-full shadow-[0_12px_28px_-6px_rgba(5,150,105,0.45)] hover:shadow-[0_16px_32px_-6px_rgba(5,150,105,0.55)] transition-all duration-300 hover:-translate-y-0.5 cursor-pointer">
+                            Konsultasi
+                        </button>
+
+                        <a href="#paket-wisata" class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">
+                            <span>Lihat Paket Wisata</span>
+                            <span aria-hidden="true">↗</span>
+                        </a>
+                    </div>
+
+                    <!-- Micro Trust Strip -->
+                    <div class="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                        <span class="inline-flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                            Harga Transparan
+                        </span>
+                        <span class="inline-flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                            Driver Berpengalaman
+                        </span>
+                        <span class="inline-flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                            Siap 24 Jam
+                        </span>
+                    </div>
+
+            </div>
+
+            <!-- 2. Panggung Interaktif: Center-Focus Carousel Armada -->
+            <div class="relative mt-4 sm:mt-6 pt-0 pb-2">
+
+                <!-- Carousel 3 Mobil (1 Aktif di Tengah, 2 di Belakang) -->
+                <div id="armadaCarousel" class="armada-carousel relative max-w-5xl mx-auto h-[250px] sm:h-[290px] lg:h-[300px] overflow-visible select-none">
+                    
+                    <!-- UNIT 0: City Car / Low MPV -->
+                    <div class="car-slide is-left flex flex-col items-center cursor-pointer" data-index="0" data-unit="All New Avanza / Xpander">
+                        <div class="car-tooltip relative mb-2.5 bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 border border-emerald-500/30 ring-1 ring-inset ring-white/10 text-white px-5 py-2.5 rounded-2xl shadow-[0_16px_32px_-10px_rgba(15,23,42,0.4)] text-center min-w-[180px] sm:min-w-[200px]">
+                            <p class="text-xs font-semibold text-slate-200">Avanza / Xpander</p>
+                            <p class="text-base font-bold text-emerald-400 mt-0.5">Rp 350.000 <span class="text-[11px] font-normal text-slate-400">/hari</span></p>
+                            <span class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-emerald-950 border-r border-b border-emerald-500/30 rotate-45"></span>
+                        </div>
+                        <div class="relative w-full flex justify-center">
+                            <div class="car-glow absolute -bottom-2 w-4/5 h-6 bg-emerald-500/20 blur-xl rounded-full pointer-events-none"></div>
+                            <img src="https://pngimg.com/d/honda_PNG102935.png" 
+                                 alt="Sewa Avanza Xpander Banyuwangi" 
+                                 class="relative w-full max-h-40 sm:max-h-48 object-contain drop-shadow-[0_18px_15px_rgba(15,23,42,0.22)]">
+                        </div>
+                    </div>
+
+                    <!-- UNIT 1 (Default Tengah): Innova Reborn -->
+                    <div class="car-slide is-center flex flex-col items-center cursor-pointer" data-index="1" data-unit="Toyota Innova Reborn">
+                        <div class="car-tooltip relative mb-2.5 bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 border border-emerald-500/30 ring-1 ring-inset ring-white/10 text-white px-5 py-2.5 rounded-2xl shadow-[0_16px_32px_-10px_rgba(15,23,42,0.4)] text-center min-w-[180px] sm:min-w-[200px]">
+                            <p class="text-xs font-semibold text-slate-200">Toyota Innova Reborn</p>
+                            <p class="text-base font-bold text-emerald-400 mt-0.5">Rp 650.000 <span class="text-[11px] font-normal text-slate-400">/hari</span></p>
+                            <span class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-emerald-950 border-r border-b border-emerald-500/30 rotate-45"></span>
+                        </div>
+                        <div class="relative w-full flex justify-center">
+                            <div class="car-glow absolute -bottom-2 w-4/5 h-6 bg-emerald-500/25 blur-xl rounded-full pointer-events-none"></div>
+                            <img src="https://pngimg.com/d/toyota_PNG1942.png" 
+                                 alt="Sewa Innova Reborn Banyuwangi" 
+                                 class="relative w-full max-h-44 sm:max-h-52 object-contain drop-shadow-[0_24px_20px_rgba(15,23,42,0.28)]">
+                        </div>
+                    </div>
+
+                    <!-- UNIT 2: Hiace / Elf Rombongan (Style: Deep Slate-Emerald Executive) -->
+                    <div class="car-slide is-right flex flex-col items-center cursor-pointer" data-index="2" data-unit="Toyota Hiace Commuter / Premio">
+                        <div class="car-tooltip relative mb-2.5 bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 border border-emerald-500/30 ring-1 ring-inset ring-white/10 text-white px-5 py-2.5 rounded-2xl shadow-[0_16px_32px_-10px_rgba(15,23,42,0.4)] text-center min-w-[180px] sm:min-w-[200px]">
+                            <p class="text-xs font-semibold text-slate-200">Hiace Commuter / Premio</p>
+                            <p class="text-base font-bold text-emerald-400 mt-0.5">Rp 1.100.000 <span class="text-[11px] font-normal text-slate-400">/hari</span></p>
+                            <span class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-emerald-950 border-r border-b border-emerald-500/30 rotate-45"></span>
+                        </div>
+                        <div class="relative w-full flex justify-center">
+                            <div class="car-glow absolute -bottom-2 w-4/5 h-6 bg-emerald-500/20 blur-xl rounded-full pointer-events-none"></div>
+                            <img src="https://pngimg.com/d/mercedes_PNG80135.png" 
+                                 alt="Sewa Hiace Banyuwangi" 
+                                 class="relative w-full max-h-44 sm:max-h-48 object-contain drop-shadow-[0_18px_15px_rgba(15,23,42,0.22)]">
+                        </div>
+                    </div>
+
+                    <!-- UNIT 3: Compact City Car -->
+                    <div class="car-slide is-far-right flex flex-col items-center cursor-pointer" data-index="3" data-unit="Honda Brio / Agya">
+                        <div class="car-tooltip relative mb-2.5 bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 border border-emerald-500/30 ring-1 ring-inset ring-white/10 text-white px-5 py-2.5 rounded-2xl shadow-[0_16px_32px_-10px_rgba(15,23,42,0.4)] text-center min-w-[180px] sm:min-w-[200px]">
+                            <p class="text-xs font-semibold text-slate-200">Honda Brio / Agya</p>
+                            <p class="text-base font-bold text-emerald-400 mt-0.5">Rp 300.000 <span class="text-[11px] font-normal text-slate-400">/hari</span></p>
+                            <span class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-emerald-950 border-r border-b border-emerald-500/30 rotate-45"></span>
+                        </div>
+                        <div class="relative w-full flex justify-center">
+                            <div class="car-glow absolute -bottom-2 w-4/5 h-6 bg-emerald-500/20 blur-xl rounded-full pointer-events-none"></div>
+                            <!-- Ganti src dengan foto unit ke-4 Anda -->
+                            <img src="https://pngimg.com/d/honda_PNG102935.png" 
+                                 alt="Sewa Brio Agya Banyuwangi" 
+                                 class="relative w-full max-h-40 sm:max-h-48 object-contain drop-shadow-[0_18px_15px_rgba(15,23,42,0.22)]">
+                        </div>
+                    </div>
+
+                    <!-- UNIT 4: SUV Premium -->
+                    <div class="car-slide is-far-left flex flex-col items-center cursor-pointer" data-index="4" data-unit="Toyota Fortuner / Pajero">
+                        <div class="car-tooltip relative mb-2.5 bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 border border-emerald-500/30 ring-1 ring-inset ring-white/10 text-white px-5 py-2.5 rounded-2xl shadow-[0_16px_32px_-10px_rgba(15,23,42,0.4)] text-center min-w-[180px] sm:min-w-[200px]">
+                            <p class="text-xs font-semibold text-slate-200">Fortuner / Pajero</p>
+                            <p class="text-base font-bold text-emerald-400 mt-0.5">Rp 1.350.000 <span class="text-[11px] font-normal text-slate-400">/hari</span></p>
+                            <span class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-emerald-950 border-r border-b border-emerald-500/30 rotate-45"></span>
+                        </div>
+                        <div class="relative w-full flex justify-center">
+                            <div class="car-glow absolute -bottom-2 w-4/5 h-6 bg-emerald-500/20 blur-xl rounded-full pointer-events-none"></div>
+                            <!-- Ganti src dengan foto unit ke-5 Anda -->
+                            <img src="https://pngimg.com/d/toyota_PNG1942.png" 
+                                 alt="Sewa Fortuner Pajero Banyuwangi" 
+                                 class="relative w-full max-h-44 sm:max-h-52 object-contain drop-shadow-[0_24px_20px_rgba(15,23,42,0.28)]">
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Navigasi Dot Otomatis (Tanpa Tombol Next / Prev) -->
+                <div id="armadaDots" class="flex items-center justify-center gap-2.5 mt-4" role="tablist" aria-label="Pilih Unit Armada"></div>
+
+            </div>
+
+        </div>
+    </section>
+    <!-- HERO SECTION KONSEP 3 END -->
+
+    <!-- SECTION ARMADA START -->
+    <section id="armada" class="relative overflow-hidden py-16 lg:py-24 bg-gradient-to-b from-white via-slate-50/50 to-white border-t border-slate-200/60">
+        <!-- Gradasi Ambient Halus -->
+        <div class="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_75%_50%_at_50%_55%,rgba(16,185,129,0.07),transparent_70%)]"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <!-- Header Section -->
+            <div class="text-center max-w-2xl mx-auto mb-10 lg:mb-12">
+                <div class="inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-700">
+                    <span class="w-8 h-px bg-emerald-400"></span>
+                    <span>Pilihan Armada</span>
+                    <span class="w-8 h-px bg-emerald-400"></span>
+                </div>
+                <h2 class="mt-3 text-3xl sm:text-4xl font-semibold text-slate-900 tracking-tight leading-tight">
+                    Armada Terawat Siap Jalan.
+                </h2>
+                <p class="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
+                    Pilih unit sesuai kapasitas penumpang dan kebutuhan perjalanan Anda di Banyuwangi—mulai dari city car hemat hingga SUV &amp; rombongan.
+                </p>
+            </div>
+
+            <!-- Grid Armada (5 Unit + 1 Card Custom Unit agar Grid 3x2 Seimbang) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                <!-- Unit 1: Honda Brio / Agya -->
+                <article class="group bg-white/95 backdrop-blur-sm border border-slate-200/80 rounded-3xl p-6 shadow-[0_14px_32px_-12px_rgba(15,23,42,0.06)] hover:border-emerald-300/80 hover:shadow-[0_20px_38px_-12px_rgba(16,185,129,0.14)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2.5 py-1 rounded-full">City Car</span>
+                            <span class="text-[11px] font-medium text-slate-500">4 Seat • Lepas Kunci / Driver</span>
+                        </div>
+
+                        <div class="relative h-40 flex items-center justify-center my-2">
+                            <div class="absolute bottom-2 w-3/4 h-5 bg-emerald-500/15 blur-xl rounded-full pointer-events-none group-hover:bg-emerald-500/25 transition-colors"></div>
+                            <img src="https://pngimg.com/d/honda_PNG102935.png"
+                                 alt="Honda Brio atau Agya Banyuwangi"
+                                 class="relative max-h-36 object-contain drop-shadow-[0_16px_14px_rgba(15,23,42,0.2)] group-hover:scale-105 transition-transform duration-300">
+                        </div>
+
+                        <h3 class="mt-3 text-lg font-semibold text-slate-900">Honda Brio / Agya</h3>
+                        <div class="mt-3 flex flex-wrap gap-1.5 text-[11px] font-medium text-slate-600">
+                            <span class="bg-slate-100 px-2.5 py-1 rounded-lg">Matic / Manual</span>
+                            <span class="bg-slate-100 px-2.5 py-1 rounded-lg">2 Koper Kabin</span>
+                            <span class="bg-slate-100 px-2.5 py-1 rounded-lg">Irit BBM</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                        <div>
+                            <span class="block text-[11px] text-slate-400">Mulai dari</span>
+                            <span class="text-lg font-bold text-emerald-600">Rp 300.000</span>
+                            <span class="text-[11px] text-slate-400">/hari</span>
+                        </div>
+                        <button type="button" onclick="window.open('https://wa.me/6281234567890?text=Halo%20Admin,%20saya%20ingin%20tanya%20sewa%20Honda%20Brio%20%2F%20Agya.', '_blank')" class="px-4 py-2.5 rounded-full bg-slate-900 hover:bg-emerald-600 text-white text-xs font-semibold transition-colors cursor-pointer">
+                            Pesan Unit
+                        </button>
+                    </div>
+                </article>
+
+                <!-- Unit 2: All New Avanza / Xpander -->
+                <article class="group bg-white/95 backdrop-blur-sm border border-slate-200/80 rounded-3xl p-6 shadow-[0_14px_32px_-12px_rgba(15,23,42,0.06)] hover:border-emerald-300/80 hover:shadow-[0_20px_38px_-12px_rgba(16,185,129,0.14)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2.5 py-1 rounded-full">Hemat &amp; Lincah</span>
+                            <span class="text-[11px] font-medium text-slate-500">6 Seat • Lepas Kunci / Driver</span>
+                        </div>
+
+                        <div class="relative h-40 flex items-center justify-center my-2">
+                            <div class="absolute bottom-2 w-3/4 h-5 bg-emerald-500/15 blur-xl rounded-full pointer-events-none group-hover:bg-emerald-500/25 transition-colors"></div>
+                            <img src="https://pngimg.com/d/honda_PNG102935.png"
+                                 alt="All New Avanza atau Xpander Banyuwangi"
+                                 class="relative max-h-36 object-contain drop-shadow-[0_16px_14px_rgba(15,23,42,0.2)] group-hover:scale-105 transition-transform duration-300">
+                        </div>
+
+                        <h3 class="mt-3 text-lg font-semibold text-slate-900">All New Avanza / Xpander</h3>
+                        <div class="mt-3 flex flex-wrap gap-1.5 text-[11px] font-medium text-slate-600">
+                            <span class="bg-slate-100 px-2.5 py-1 rounded-lg">Matic / Manual</span>
+                            <span class="bg-slate-100 px-2.5 py-1 rounded-lg">3 Koper</span>
+                            <span class="bg-slate-100 px-2.5 py-1 rounded-lg">Double Blower</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                        <div>
+                            <span class="block text-[11px] text-slate-400">Mulai dari</span>
+                            <span class="text-lg font-bold text-emerald-600">Rp 350.000</span>
+                            <span class="text-[11px] text-slate-400">/hari</span>
+                        </div>
+                        <button type="button" onclick="window.open('https://wa.me/6281234567890?text=Halo%20Admin,%20saya%20ingin%20tanya%20sewa%20All%20New%20Avanza%20%2F%20Xpander.', '_blank')" class="px-4 py-2.5 rounded-full bg-slate-900 hover:bg-emerald-600 text-white text-xs font-semibold transition-colors cursor-pointer">
+                            Pesan Unit
+                        </button>
+                    </div>
+                </article>
+
+                <!-- Unit 3: Toyota Innova Reborn (Featured Dark Card) -->
+                <article class="group bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 border border-emerald-500/30 rounded-3xl p-6 shadow-[0_20px_42px_-12px_rgba(15,23,42,0.35)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between text-white">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-300 bg-emerald-500/20 border border-emerald-400/30 px-2.5 py-1 rounded-full">★ Paling Laris</span>
+                            <span class="text-[11px] font-medium text-slate-300">6 Seat • Driver Lokal</span>
+                        </div>
+
+                        <div class="relative h-40 flex items-center justify-center my-2">
+                            <div class="absolute bottom-2 w-3/4 h-5 bg-emerald-500/25 blur-xl rounded-full pointer-events-none group-hover:bg-emerald-400/35 transition-colors"></div>
+                            <img src="https://pngimg.com/d/toyota_PNG1942.png"
+                                 alt="Toyota Innova Reborn Banyuwangi"
+                                 class="relative max-h-36 object-contain drop-shadow-[0_18px_16px_rgba(0,0,0,0.45)] group-hover:scale-105 transition-transform duration-300">
+                        </div>
+
+                        <h3 class="mt-3 text-lg font-semibold text-white">Toyota Innova Reborn</h3>
+                        <div class="mt-3 flex flex-wrap gap-1.5 text-[11px] font-medium text-slate-200">
+                            <span class="bg-white/10 px-2.5 py-1 rounded-lg">Matic / Manual</span>
+                            <span class="bg-white/10 px-2.5 py-1 rounded-lg">4 Koper Besar</span>
+                            <span class="bg-white/10 px-2.5 py-1 rounded-lg">Tangguh di Ijen</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+                        <div>
+                            <span class="block text-[11px] text-slate-400">Mulai dari</span>
+                            <span class="text-lg font-bold text-emerald-400">Rp 650.000</span>
+                            <span class="text-[11px] text-slate-400">/hari</span>
+                        </div>
+                        <button type="button" onclick="window.open('https://wa.me/6281234567890?text=Halo%20Admin,%20saya%20ingin%20tanya%20sewa%20Toyota%20Innova%20Reborn.', '_blank')" class="px-4 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold transition-colors cursor-pointer">
+                            Pesan Unit
+                        </button>
+                    </div>
+                </article>
+
+                <!-- Unit 4: Toyota Hiace Commuter / Premio -->
+                <article class="group bg-white/95 backdrop-blur-sm border border-slate-200/80 rounded-3xl p-6 shadow-[0_14px_32px_-12px_rgba(15,23,42,0.06)] hover:border-emerald-300/80 hover:shadow-[0_20px_38px_-12px_rgba(16,185,129,0.14)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-700 bg-slate-100 border border-slate-200/80 px-2.5 py-1 rounded-full">Rombongan</span>
+                            <span class="text-[11px] font-medium text-slate-500">14 Seat • Driver + BBM</span>
+                        </div>
+
+                        <div class="relative h-40 flex items-center justify-center my-2">
+                            <div class="absolute bottom-2 w-3/4 h-5 bg-emerald-500/15 blur-xl rounded-full pointer-events-none group-hover:bg-emerald-500/25 transition-colors"></div>
+                            <img src="https://pngimg.com/d/mercedes_PNG80135.png"
+                                 alt="Toyota Hiace Commuter atau Premio Banyuwangi"
+                                 class="relative max-h-36 object-contain drop-shadow-[0_16px_14px_rgba(15,23,42,0.2)] group-hover:scale-105 transition-transform duration-300">
+                        </div>
+
+                        <h3 class="mt-3 text-lg font-semibold text-slate-900">Hiace Commuter / Premio</h3>
+                        <div class="mt-3 flex flex-wrap gap-1.5 text-[11px] font-medium text-slate-600">
+                            <span class="bg-slate-100 px-2.5 py-1 rounded-lg">Manual Diesel</span>
+                            <span class="bg-slate-100 px-2.5 py-1 rounded-lg">Kabin Lega</span>
+                            <span class="bg-slate-100 px-2.5 py-1 rounded-lg">Individual AC</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                        <div>
+                            <span class="block text-[11px] text-slate-400">Mulai dari</span>
+                            <span class="text-lg font-bold text-emerald-600">Rp 1.100.000</span>
+                            <span class="text-[11px] text-slate-400">/hari</span>
+                        </div>
+                        <button type="button" onclick="window.open('https://wa.me/6281234567890?text=Halo%20Admin,%20saya%20ingin%20tanya%20sewa%20Toyota%20Hiace%20Commuter%20%2F%20Premio.', '_blank')" class="px-4 py-2.5 rounded-full bg-slate-900 hover:bg-emerald-600 text-white text-xs font-semibold transition-colors cursor-pointer">
+                            Pesan Unit
+                        </button>
+                    </div>
+                </article>
+
+                <!-- Unit 5: Toyota Fortuner / Pajero -->
+                <article class="group bg-white/95 backdrop-blur-sm border border-slate-200/80 rounded-3xl p-6 shadow-[0_14px_32px_-12px_rgba(15,23,42,0.06)] hover:border-emerald-300/80 hover:shadow-[0_20px_38px_-12px_rgba(16,185,129,0.14)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2.5 py-1 rounded-full">SUV Premium</span>
+                            <span class="text-[11px] font-medium text-slate-500">6 Seat • Driver VIP</span>
+                        </div>
+
+                        <div class="relative h-40 flex items-center justify-center my-2">
+                            <div class="absolute bottom-2 w-3/4 h-5 bg-emerald-500/15 blur-xl rounded-full pointer-events-none group-hover:bg-emerald-500/25 transition-colors"></div>
+                            <img src="https://pngimg.com/d/toyota_PNG1942.png"
+                                 alt="Toyota Fortuner atau Pajero Banyuwangi"
+                                 class="relative max-h-36 object-contain drop-shadow-[0_16px_14px_rgba(15,23,42,0.2)] group-hover:scale-105 transition-transform duration-300">
+                        </div>
+
+                        <h3 class="mt-3 text-lg font-semibold text-slate-900">Toyota Fortuner / Pajero</h3>
+                        <div class="mt-3 flex flex-wrap gap-1.5 text-[11px] font-medium text-slate-600">
+                            <span class="bg-slate-100 px-2.5 py-1 rounded-lg">Matic 4x2 / 4x4</span>
+                            <span class="bg-slate-100 px-2.5 py-1 rounded-lg">4 Koper Besar</span>
+                            <span class="bg-slate-100 px-2.5 py-1 rounded-lg">Dual Zone AC</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                        <div>
+                            <span class="block text-[11px] text-slate-400">Mulai dari</span>
+                            <span class="text-lg font-bold text-emerald-600">Rp 1.350.000</span>
+                            <span class="text-[11px] text-slate-400">/hari</span>
+                        </div>
+                        <button type="button" onclick="window.open('https://wa.me/6281234567890?text=Halo%20Admin,%20saya%20ingin%20tanya%20sewa%20Toyota%20Fortuner%20%2F%20Pajero.', '_blank')" class="px-4 py-2.5 rounded-full bg-slate-900 hover:bg-emerald-600 text-white text-xs font-semibold transition-colors cursor-pointer">
+                            Pesan Unit
+                        </button>
+                    </div>
+                </article>
+
+                <!-- Card 6: Custom Unit / Rombongan Besar -->
+                <article class="relative overflow-hidden bg-slate-50/90 border border-dashed border-slate-300 rounded-3xl p-6 flex flex-col justify-between">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-full">
+                            Custom Request
+                        </span>
+                        <h3 class="mt-5 text-lg font-semibold text-slate-900">Butuh Unit Khusus atau Bus Pariwisata?</h3>
+                        <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            Kami juga menyediakan Elf Long, Medium Bus, hingga paket multi-unit untuk rombongan kantor, event, atau keluarga besar.
+                        </p>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-200/80 flex items-center justify-between gap-3">
+                        <span class="text-xs font-medium text-slate-500">Konsultasi gratis 24 jam</span>
+                        <button type="button" onclick="pesanUnitAktif()" class="px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors cursor-pointer">
+                            Hubungi Admin
+                        </button>
+                    </div>
+                </article>
+
+            </div>
+
+        </div>
+    </section>
+    <!-- SECTION ARMADA END -->
+
+    <!-- SECTION KEUNGGULAN / MENGAPA MEMILIH BANYUWANGITRANS START -->
+    <section id="keunggulan" class="relative overflow-hidden py-16 lg:py-24 bg-gradient-to-b from-slate-950 via-slate-900 to-emerald-950 text-white">
+        <!-- Pola Garis Kotak-Kotak Halus (Grid) dengan Masking Radial -->
+        <div class="absolute inset-0 pointer-events-none bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:36px_36px] [mask-image:radial-gradient(ellipse_85%_75%_at_50%_50%,black_45%,transparent_100%)]"></div>
+        <!-- Gradasi Ambient Emerald & Shadow Gelap -->
+        <div class="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_75%_55%_at_50%_40%,rgba(16,185,129,0.18),transparent_70%),radial-gradient(ellipse_70%_50%_at_20%_85%,rgba(15,23,42,0.55),transparent_75%)]"></div>
+
+        <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <!-- Header Section (Centered seperti Referensi) -->
+            <div class="text-center max-w-2xl mx-auto mb-10 lg:mb-12">
+                <h2 class="text-3xl sm:text-4xl font-semibold text-white tracking-tight leading-tight">
+                    Lebih dari Sekadar Sewa Mobil &mdash;<br>
+                    <span class="text-emerald-400">BanyuwangiTrans</span>
+                </h2>
+                <p class="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed">
+                    Kami menjaga kenyamanan, ketepatan waktu, dan kejelasan biaya di setiap perjalanan wisata maupun dinas Anda.
+                </p>
+            </div>
+
+            <!-- Grid 3 Kolom Sejajar (Light Gradient | Vibrant Emerald | Photo + Light Gradient) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+
+                <!-- Card 1 (Kiri): Light Glass Gradient + Background Mobil Transparan + Checklist + CTA -->
+                <article class="relative overflow-hidden rounded-3xl p-7 text-slate-900 bg-gradient-to-br from-white via-slate-50 to-emerald-50/80 border border-white/80 shadow-[0_24px_48px_-14px_rgba(0,0,0,0.45)] flex flex-col justify-between min-h-[380px] group">
+                    <!-- Background Mobil Transparan -->
+                    <img src="https://pngimg.com/d/toyota_PNG1942.png"
+                         alt=""
+                         aria-hidden="true"
+                         class="pointer-events-none select-none absolute -right-10 bottom-12 w-72 object-contain opacity-[0.15] grayscale-[25%] group-hover:scale-105 transition-transform duration-700">
+
+                    <div class="relative z-10">
+                        <h3 class="text-xl font-semibold text-slate-900 leading-snug">
+                            Tingkatkan Kenyamanan Trip dengan Standar Terbaik
+                        </h3>
+
+                        <ul class="mt-6 space-y-3.5 text-xs sm:text-sm text-slate-700">
+                            <li class="flex items-center gap-3">
+                                <span class="w-5 h-5 rounded-md bg-emerald-100 border border-emerald-200/80 text-emerald-700 flex items-center justify-center shrink-0 text-[11px] font-bold">✓</span>
+                                <span>Admin &amp; Driver Siaga 24 Jam</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <span class="w-5 h-5 rounded-md bg-emerald-100 border border-emerald-200/80 text-emerald-700 flex items-center justify-center shrink-0 text-[11px] font-bold">✓</span>
+                                <span>Gratis Jemput Bandara BWX &amp; Stasiun</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <span class="w-5 h-5 rounded-md bg-emerald-100 border border-emerald-200/80 text-emerald-700 flex items-center justify-center shrink-0 text-[11px] font-bold">✓</span>
+                                <span>Unit Bersih, Wangi &amp; Cek Rutin</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="relative z-10 mt-8">
+                        <button type="button" onclick="pesanUnitAktif()"
+                                class="w-full py-3 px-5 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white font-semibold text-sm shadow-lg shadow-slate-900/20 transition-all cursor-pointer">
+                            Konsultasi Jadwal
+                        </button>
+                    </div>
+                </article>
+
+                <!-- Card 2 (Tengah): Vibrant Emerald Gradient + 2 Bold Metrics -->
+                <article class="relative overflow-hidden rounded-3xl p-7 text-white bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 border border-emerald-400/40 ring-1 ring-inset ring-white/20 shadow-[0_24px_48px_-14px_rgba(5,150,105,0.45)] flex flex-col justify-between min-h-[380px]">
+                    <div class="absolute -bottom-16 -right-16 w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+
+                    <div class="relative z-10">
+                        <p class="text-lg sm:text-xl font-medium text-white leading-snug">
+                            Lebih dari sekadar sewa unit, kami memastikan setiap rute wisata Anda berjalan aman, nyaman, dan tepat waktu.
+                        </p>
+                    </div>
+
+                    <div class="relative z-10 mt-8 space-y-6">
+                        <div>
+                            <p class="text-4xl sm:text-5xl font-bold tracking-tight text-white">320+</p>
+                            <p class="mt-1 text-xs sm:text-sm text-emerald-100">Tamu Wisata &amp; Dinas Terlayani</p>
+                        </div>
+                        <div class="pt-5 border-t border-white/20">
+                            <p class="text-4xl sm:text-5xl font-bold tracking-tight text-white">4.9/5</p>
+                            <p class="mt-1 text-xs sm:text-sm text-emerald-100">Rating Kepuasan Pelanggan</p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Card 3 (Kanan): Top Photo + Bottom Light Gradient Card (Komitmen Kami) -->
+                <article class="bg-gradient-to-b from-white via-white to-slate-100 border border-white/80 rounded-3xl overflow-hidden shadow-[0_24px_48px_-14px_rgba(0,0,0,0.45)] flex flex-col justify-between min-h-[380px] group">
+                    <div class="h-44 sm:h-48 overflow-hidden bg-slate-100">
+                        <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?q=80&w=1000&auto=format&fit=crop"
+                             alt="Perjalanan Nyaman Bersama BanyuwangiTrans"
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                    </div>
+
+                    <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-semibold text-slate-900">Komitmen Kami</h3>
+                            <p class="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                Kami menghadirkan layanan sewa mobil yang jujur soal harga sejak awal—tanpa biaya tersembunyi di akhir perjalanan.
+                            </p>
+                            <p class="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                Didukung driver lokal berpengalaman yang hafal medan Kawah Ijen, Baluran, hingga pesisir selatan agar trip Anda selalu tenang.
+                            </p>
+                        </div>
+                    </div>
+                </article>
+
+            </div>
+
+        </div>
+    </section>
+    <!-- SECTION KEUNGGULAN / MENGAPA MEMILIH BANYUWANGITRANS END -->
+
+    <!-- SECTION DESTINASI WISATA START -->
+    <section id="destinasi" class="relative overflow-hidden py-16 lg:py-24 bg-gradient-to-b from-white via-slate-50/60 to-white border-t border-slate-200/60">
+        <div class="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_70%_50%_at_70%_45%,rgba(16,185,129,0.07),transparent_70%)]"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <!-- Header Section -->
+            <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 mb-10 lg:mb-12">
+                <div class="max-w-2xl">
+                    <div class="inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-700">
+                        <span class="w-8 h-px bg-emerald-400"></span>
+                        <span>Destinasi Populer</span>
+                    </div>
+                    <h2 class="mt-3 text-3xl sm:text-4xl font-semibold text-slate-900 tracking-tight leading-tight">
+                        Jelajahi Pesona Alam Banyuwangi.
+                    </h2>
+                </div>
+                <p class="text-sm sm:text-base text-slate-600 max-w-md leading-relaxed">
+                    Dari fenomena api biru di pegunungan hingga savana luas dan pantai selatan—semua mudah dijangkau bersama armada kami.
+                </p>
+            </div>
+
+            <!-- Bento Grid 5 Destinasi Ikonik -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-5">
+
+                <!-- Destinasi 1: Kawah Ijen -->
+                <article class="group relative lg:col-span-6 h-72 sm:h-80 rounded-3xl overflow-hidden border border-slate-200/80 shadow-[0_18px_38px_-12px_rgba(15,23,42,0.18)]">
+                    <img src="https://images.unsplash.com/photo-1588668214407-6ea9a6d8c272?q=80&w=1200&auto=format&fit=crop"
+                         alt="Kawah Ijen Banyuwangi"
+                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/35 to-transparent"></div>
+
+                    <div class="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-white bg-slate-900/70 backdrop-blur-md border border-white/15 px-3 py-1 rounded-full">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            ± 1 Jam dari Kota
+                        </span>
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-300 bg-emerald-950/80 border border-emerald-400/30 px-2.5 py-1 rounded-full">
+                            Pegunungan
+                        </span>
+                    </div>
+
+                    <div class="absolute bottom-5 left-5 right-5 text-white">
+                        <h3 class="text-xl sm:text-2xl font-semibold tracking-tight">Kawah Ijen</h3>
+                        <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                            Fenomena langka Blue Fire dini hari serta panorama danau kawah belerang saat matahari terbit.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- Destinasi 2: Taman Nasional Baluran -->
+                <article class="group relative lg:col-span-6 h-72 sm:h-80 rounded-3xl overflow-hidden border border-slate-200/80 shadow-[0_18px_38px_-12px_rgba(15,23,42,0.18)]">
+                    <img src="https://images.unsplash.com/photo-1516426122078-c23e76319801?q=80&w=1200&auto=format&fit=crop"
+                         alt="Savana Baluran Banyuwangi"
+                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/35 to-transparent"></div>
+
+                    <div class="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-white bg-slate-900/70 backdrop-blur-md border border-white/15 px-3 py-1 rounded-full">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            ± 1 Jam ke Utara
+                        </span>
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-300 bg-emerald-950/80 border border-emerald-400/30 px-2.5 py-1 rounded-full">
+                            Savana &amp; Satwa
+                        </span>
+                    </div>
+
+                    <div class="absolute bottom-5 left-5 right-5 text-white">
+                        <h3 class="text-xl sm:text-2xl font-semibold tracking-tight">Taman Nasional Baluran</h3>
+                        <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                            Padang Savana Bekol berjuluk Africa van Java dengan latar Gunung Baluran dan Pantai Bama.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- Destinasi 3: De Djawatan Benculuk -->
+                <article class="group relative lg:col-span-4 h-64 sm:h-72 rounded-3xl overflow-hidden border border-slate-200/80 shadow-[0_16px_34px_-12px_rgba(15,23,42,0.14)]">
+                    <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?q=80&w=1000&auto=format&fit=crop"
+                         alt="De Djawatan Benculuk Banyuwangi"
+                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/30 to-transparent"></div>
+
+                    <div class="absolute top-4 left-4">
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-white bg-slate-900/70 backdrop-blur-md border border-white/15 px-3 py-1 rounded-full">
+                            ± 45 Menit ke Selatan
+                        </span>
+                    </div>
+
+                    <div class="absolute bottom-5 left-5 right-5 text-white">
+                        <h3 class="text-lg font-semibold tracking-tight">De Djawatan Benculuk</h3>
+                        <p class="mt-1 text-xs text-slate-200 leading-relaxed">
+                            Hutan pohon trembesi raksasa berusia ratusan tahun dengan cahaya matahari pagi yang dramatis.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- Destinasi 4: Pantai Pulau Merah -->
+                <article class="group relative lg:col-span-4 h-64 sm:h-72 rounded-3xl overflow-hidden border border-slate-200/80 shadow-[0_16px_34px_-12px_rgba(15,23,42,0.14)]">
+                    <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1000&auto=format&fit=crop"
+                         alt="Pantai Pulau Merah Banyuwangi"
+                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/30 to-transparent"></div>
+
+                    <div class="absolute top-4 left-4">
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-white bg-slate-900/70 backdrop-blur-md border border-white/15 px-3 py-1 rounded-full">
+                            ± 1,5 Jam ke Selatan
+                        </span>
+                    </div>
+
+                    <div class="absolute bottom-5 left-5 right-5 text-white">
+                        <h3 class="text-lg font-semibold tracking-tight">Pantai Pulau Merah</h3>
+                        <p class="mt-1 text-xs text-slate-200 leading-relaxed">
+                            Garis pantai landai dengan bukit ikonik di tengah laut dan pemandangan sunset terbaik.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- Destinasi 5: Teluk Hijau (Green Bay) -->
+                <article class="group relative sm:col-span-2 lg:col-span-4 h-64 sm:h-72 rounded-3xl overflow-hidden border border-slate-200/80 shadow-[0_16px_34px_-12px_rgba(15,23,42,0.14)]">
+                    <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1000&auto=format&fit=crop"
+                         alt="Teluk Hijau Green Bay Banyuwangi"
+                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/30 to-transparent"></div>
+
+                    <div class="absolute top-4 left-4">
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-white bg-slate-900/70 backdrop-blur-md border border-white/15 px-3 py-1 rounded-full">
+                            ± 2 Jam ke Selatan
+                        </span>
+                    </div>
+
+                    <div class="absolute bottom-5 left-5 right-5 text-white">
+                        <h3 class="text-lg font-semibold tracking-tight">Teluk Hijau (Green Bay)</h3>
+                        <p class="mt-1 text-xs text-slate-200 leading-relaxed">
+                            Teluk tersembunyi berair jernih kehijauan dan pasir putih bersih di kawasan Meru Betiri.
+                        </p>
+                    </div>
+                </article>
+
+            </div>
+
+        </div>
+    </section>
+    <!-- SECTION DESTINASI WISATA END -->
+
+    <!-- SECTION CARA SEWA START -->
+    <section id="cara-sewa" class="relative overflow-hidden py-16 lg:py-24 bg-gradient-to-b from-slate-50/70 via-white to-white border-t border-slate-200/70">
+        <!-- Gradasi Ambient Halus di Belakang Kartu -->
+        <div class="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_75%_50%_at_50%_58%,rgba(16,185,129,0.09),transparent_70%),radial-gradient(ellipse_60%_40%_at_50%_42%,rgba(15,23,42,0.04),transparent_75%)]"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <!-- Header Section (Gaya Minimalist Eyebrow + Bold Title) -->
+            <div class="text-center max-w-2xl mx-auto mb-10 lg:mb-12">
+                <div class="inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+                    <span class="w-8 h-px bg-slate-300"></span>
+                    <span>Proses Cepat &amp; Mudah</span>
+                    <span class="w-8 h-px bg-slate-300"></span>
+                </div>
+                <h2 class="mt-3 text-3xl sm:text-4xl lg:text-[42px] font-semibold text-slate-900 tracking-tight leading-tight">
+                    Siap Jalan dalam Hitungan Menit.
+                </h2>
+                <p class="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
+                    Tanpa proses berbelit, tanpa biaya tersembunyi. Ikuti empat langkah singkat ini dan unit langsung siap menjemput Anda.
+                </p>
+            </div>
+
+            <!-- Garis Penghubung + 4 Titik Emerald (Desktop) -->
+            <div class="hidden lg:block relative mb-6 px-12">
+                <div class="absolute left-16 right-16 top-1/2 -translate-y-1/2 h-px bg-gradient-to-r from-emerald-200/40 via-emerald-400/50 to-emerald-200/40"></div>
+                <div class="relative grid grid-cols-4 gap-5">
+                    <div class="flex justify-center">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-100/90 shadow-sm"></span>
+                    </div>
+                    <div class="flex justify-center">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-100/90 shadow-sm"></span>
+                    </div>
+                    <div class="flex justify-center">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-100/90 shadow-sm"></span>
+                    </div>
+                    <div class="flex justify-center">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-100/90 shadow-sm"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid 4 Kartu Langkah -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+
+                <!-- Langkah 01 -->
+                <article class="bg-white/95 backdrop-blur-sm border border-slate-200/80 rounded-3xl p-6 shadow-[0_14px_32px_-12px_rgba(15,23,42,0.06)] hover:border-emerald-300/80 hover:shadow-[0_20px_38px_-12px_rgba(16,185,129,0.14)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-6">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200/80 text-[11px] font-semibold text-slate-600">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                01
+                            </span>
+                            <span class="w-9 h-9 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-700 flex items-center justify-center">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 17h.01M16 17h.01M3 11l1.5-4.5A2 2 0 016.4 5h11.2a2 2 0 011.9 1.5L21 11m-18 0v6a1 1 0 001 1h1a1 1 0 001-1v-1h12v1a1 1 0 001 1h1a1 1 0 001-1v-6m-18 0h18" />
+                                </svg>
+                            </span>
+                        </div>
+
+                        <h3 class="text-base font-semibold text-slate-900">Pilih Unit / Paket</h3>
+                        <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            Tentukan armada yang paling sesuai dengan jumlah penumpang dan rute wisata atau harian Anda.
+                        </p>
+                    </div>
+
+                    <div class="mt-6 pt-3.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-medium">
+                        <span>± 1 menit</span>
+                        <span>Armada</span>
+                    </div>
+                </article>
+
+                <!-- Langkah 02 -->
+                <article class="bg-white/95 backdrop-blur-sm border border-slate-200/80 rounded-3xl p-6 shadow-[0_14px_32px_-12px_rgba(15,23,42,0.06)] hover:border-emerald-300/80 hover:shadow-[0_20px_38px_-12px_rgba(16,185,129,0.14)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-6">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200/80 text-[11px] font-semibold text-slate-600">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                02
+                            </span>
+                            <span class="w-9 h-9 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-700 flex items-center justify-center">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                            </span>
+                        </div>
+
+                        <h3 class="text-base font-semibold text-slate-900">Atur Tanggal &amp; Jemput</h3>
+                        <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            Tentukan tanggal sewa serta titik jemput di <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-medium">Bandara BWX</span>, Stasiun, atau hotel.
+                        </p>
+                    </div>
+
+                    <div class="mt-6 pt-3.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-medium">
+                        <span>Fleksibel</span>
+                        <span>Jadwal</span>
+                    </div>
+                </article>
+
+                <!-- Langkah 03 -->
+                <article class="bg-white/95 backdrop-blur-sm border border-slate-200/80 rounded-3xl p-6 shadow-[0_14px_32px_-12px_rgba(15,23,42,0.06)] hover:border-emerald-300/80 hover:shadow-[0_20px_38px_-12px_rgba(16,185,129,0.14)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-6">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200/80 text-[11px] font-semibold text-slate-600">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                03
+                            </span>
+                            <span class="w-9 h-9 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-700 flex items-center justify-center">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                                </svg>
+                            </span>
+                        </div>
+
+                        <h3 class="text-base font-semibold text-slate-900">Konfirmasi WhatsApp</h3>
+                        <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            Admin langsung mengecek ketersediaan unit dan mengirim rincian harga transparan tanpa biaya tersembunyi.
+                        </p>
+                    </div>
+
+                    <div class="mt-6 pt-3.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-medium">
+                        <span>&lt; 5 menit</span>
+                        <span>WhatsApp</span>
+                    </div>
+                </article>
+
+                <!-- Langkah 04 -->
+                <article class="bg-white/95 backdrop-blur-sm border border-slate-200/80 rounded-3xl p-6 shadow-[0_14px_32px_-12px_rgba(15,23,42,0.06)] hover:border-emerald-300/80 hover:shadow-[0_20px_38px_-12px_rgba(16,185,129,0.14)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-6">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200/80 text-[11px] font-semibold text-slate-600">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                04
+                            </span>
+                            <span class="w-9 h-9 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-700 flex items-center justify-center">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </span>
+                        </div>
+
+                        <h3 class="text-base font-semibold text-slate-900">Unit Siap Berangkat</h3>
+                        <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            Driver tiba lebih awal dengan unit bersih, wangi, dan siap menemani perjalanan wisata Anda.
+                        </p>
+                    </div>
+
+                    <div class="mt-6 pt-3.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-medium">
+                        <span>Siap jalan</span>
+                        <span>On Time</span>
+                    </div>
+                </article>
+
+            </div>
+
+        </div>
+    </section>
+    <!-- SECTION CARA SEWA END -->
+
+    <!-- SECTION INFORMASI & ARTIKEL START -->
+    <section id="artikel" class="relative overflow-hidden py-16 lg:py-24 bg-gradient-to-b from-white via-slate-100/75 to-slate-100">
+        <!-- Gradasi Shadow & Ambient Halus -->
+        <div class="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_70%_50%_at_30%_50%,rgba(16,185,129,0.08),transparent_70%),radial-gradient(ellipse_60%_45%_at_80%_65%,rgba(15,23,42,0.07),transparent_70%)]"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <!-- Header Section (Tanpa Pill) -->
+            <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 mb-10 lg:mb-12">
+                <div class="max-w-2xl">
+                    <div class="inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-700">
+                        <span class="w-8 h-px bg-emerald-500"></span>
+                        <span>Informasi &amp; Artikel Wisata</span>
+                    </div>
+                    <h2 class="mt-3 text-3xl sm:text-4xl font-semibold text-slate-900 tracking-tight leading-tight">
+                        Panduan Perjalanan &amp; Tips Keliling Banyuwangi.
+                    </h2>
+                </div>
+                <p class="text-sm sm:text-base text-slate-600 max-w-md leading-relaxed">
+                    Catatan rute, waktu terbaik berkunjung, hingga tips memilih armada agar perjalanan Anda lebih efisien dan nyaman.
+                </p>
+            </div>
+
+            <!-- Grid Variatif: 1 Card Utama Full-Height (Kiri) + 3 Card Pendukung Bertingkat (Kanan) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+                <!-- Card Utama Full (Kiri: 6 Kolom) -->
+                <article class="lg:col-span-6 relative overflow-hidden rounded-3xl min-h-[420px] lg:min-h-[480px] bg-slate-950 border border-slate-800/80 shadow-[0_24px_48px_-14px_rgba(15,23,42,0.38)] flex flex-col justify-between p-7 sm:p-8 text-white group">
+                    <img src="https://images.unsplash.com/photo-1588668214407-6ea9a6d8c272?q=80&w=1200&auto=format&fit=crop"
+                         alt="Panduan Berangkat ke Kawah Ijen Banyuwangi"
+                         class="absolute inset-0 w-full h-full object-cover opacity-55 group-hover:scale-105 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/55 to-slate-900/25"></div>
+
+                    <!-- Top Label (Teks Tipografi Bersih Tanpa Badge) -->
+                    <div class="relative z-10 flex items-center justify-between gap-3 text-[11px] font-semibold uppercase tracking-wider">
+                        <span class="text-emerald-300">Panduan Utama</span>
+                        <span class="text-slate-300 font-medium normal-case tracking-normal">4 Menit Baca</span>
+                    </div>
+
+                    <!-- Bottom Content -->
+                    <div class="relative z-10 mt-auto pt-12">
+                        <div class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-300 mb-2">
+                            <span>Kawah Ijen</span>
+                            <span>•</span>
+                            <span>Update 2026</span>
+                        </div>
+                        <h3 class="text-2xl sm:text-3xl font-semibold text-white leading-snug">
+                            Jam Terbaik Berangkat ke Kawah Ijen &amp; Persiapan Sebelum Mendaki
+                        </h3>
+                        <p class="mt-3 text-xs sm:text-sm text-slate-200 leading-relaxed max-w-xl">
+                            Berangkat pukul 00.30 WIB dari area kota memberi waktu ideal tiba di Paltuding sebelum loket dibuka, sehingga peluang menyaksikan Blue Fire dan sunrise jauh lebih maksimal.
+                        </p>
+
+                        <div class="mt-6 pt-5 border-t border-white/15 flex items-center justify-between gap-4">
+                            <span class="text-xs text-slate-300">Tips Driver Lokal • Rute Paltuding</span>
+                            <a href="#kontak" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/15 hover:bg-emerald-500 hover:text-slate-950 text-white text-xs font-semibold backdrop-blur-sm transition-all">
+                                <span>Selengkapnya</span>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Card Pendukung (Kanan: 6 Kolom, 3 Variasi Card) -->
+                <div class="lg:col-span-6 flex flex-col justify-between gap-5">
+
+                    <!-- Card Pendukung 1: Horizontal Thumbnail + White Card -->
+                    <article class="bg-white/95 backdrop-blur-sm border border-slate-200/80 rounded-3xl p-4 sm:p-5 shadow-[0_14px_30px_-12px_rgba(15,23,42,0.07)] hover:border-emerald-300/80 hover:-translate-y-0.5 transition-all duration-300 flex flex-col sm:flex-row gap-4 sm:gap-5 items-stretch group">
+                        <div class="sm:w-40 h-36 sm:h-auto rounded-2xl overflow-hidden bg-slate-100 shrink-0">
+                            <img src="https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?q=80&w=800&auto=format&fit=crop"
+                                 alt="Tips Memilih Armada Keluarga Banyuwangi"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <div class="flex-1 flex flex-col justify-between py-0.5">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
+                                    <span>Tips Armada</span>
+                                    <span class="text-slate-400 font-medium normal-case tracking-normal">3 Menit Baca</span>
+                                </div>
+                                <h3 class="mt-2 text-base sm:text-lg font-semibold text-slate-900 leading-snug">
+                                    Avanza, Innova, atau Hiace: Mana yang Paling Pas untuk Medan Banyuwangi?
+                                </h3>
+                                <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">
+                                    Panduan ringkas memilih kapasitas bagasi dan tenaga mesin sesuai jumlah penumpang serta rute tanjakan.
+                                </p>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Card Pendukung 2: Horizontal Thumbnail + White Card -->
+                    <article class="bg-white/95 backdrop-blur-sm border border-slate-200/80 rounded-3xl p-4 sm:p-5 shadow-[0_14px_30px_-12px_rgba(15,23,42,0.07)] hover:border-emerald-300/80 hover:-translate-y-0.5 transition-all duration-300 flex flex-col sm:flex-row gap-4 sm:gap-5 items-stretch group">
+                        <div class="sm:w-40 h-36 sm:h-auto rounded-2xl overflow-hidden bg-slate-100 shrink-0">
+                            <img src="https://images.unsplash.com/photo-1516426122078-c23e76319801?q=80&w=800&auto=format&fit=crop"
+                                 alt="Rute Savana Baluran dan Pantai Bama"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <div class="flex-1 flex flex-col justify-between py-0.5">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
+                                    <span>Rute Wisata</span>
+                                    <span class="text-slate-400 font-medium normal-case tracking-normal">5 Menit Baca</span>
+                                </div>
+                                <h3 class="mt-2 text-base sm:text-lg font-semibold text-slate-900 leading-snug">
+                                    Itinerary Seharian: Savana Baluran &amp; Pantai Bama Tanpa Terburu-buru
+                                </h3>
+                                <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">
+                                    Waktu terbaik melihat satwa liar di Bekol adalah pagi atau sore hari sebelum menuju hutan mangrove Bama.
+                                </p>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Card Pendukung 3: Compact Dark Slate-Emerald Info Card (Variasi Kontras) -->
+                    <article class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 border border-emerald-500/30 rounded-3xl p-5 sm:p-6 text-white shadow-[0_18px_36px_-12px_rgba(15,23,42,0.32)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <span class="block text-emerald-300 text-[11px] font-semibold uppercase tracking-wider">
+                                Info Jarak &amp; Waktu
+                            </span>
+                            <h3 class="mt-2 text-base font-semibold text-white">
+                                Estimasi Tempuh dari Bandara BWX
+                            </h3>
+                            <p class="mt-1 text-xs text-slate-300 leading-relaxed">
+                                Kota Banyuwangi (±25 mnt) • De Djawatan (±35 mnt) • Kawah Ijen (±1,5 jam) • Pulau Merah (±1,5 jam).
+                            </p>
+                        </div>
+
+                        <button type="button" onclick="pesanUnitAktif()"
+                                class="shrink-0 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold transition-colors cursor-pointer">
+                            Cek Jadwal
+                        </button>
+                    </article>
+
+                </div>
+
+            </div>
+
+            <!-- Tombol Lihat Semua Artikel (Tanpa Pill) -->
+            <div class="mt-10 flex justify-center">
+                <a href="#artikel"
+                   class="inline-flex items-center gap-2.5 px-6 py-3 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-sm font-semibold shadow-[0_12px_24px_-8px_rgba(15,23,42,0.28)] transition-all duration-300 hover:-translate-y-0.5">
+                    <span>Semua Informasi</span>
+                </a>
+            </div>
+
+        </div>
+    </section>
+    <!-- SECTION INFORMASI & ARTIKEL END -->
+
+    <!-- SECTION FAQ / TANYA JAWAB (LAYOUT 2 KOLOM DARK + GRADASI TIPIS) START -->
+    <section id="faq" class="relative overflow-hidden py-16 lg:py-24 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white">
+        <!-- Gradasi Tipis Ambient Emerald & Shadow (Terpusat agar Sambungan Halus) -->
+        <div class="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_75%_50%_at_25%_45%,rgba(16,185,129,0.14),transparent_70%)]"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+
+                <!-- KOLOM KIRI (5 Kolom): Eyebrow + Judul Besar + Deskripsi + Kartu WhatsApp -->
+                <div class="lg:col-span-5">
+                    <div class="inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-400">
+                        <span class="w-8 h-px bg-emerald-400"></span>
+                        <span>Tanya Jawab</span>
+                    </div>
+
+                    <h2 class="mt-4 text-3xl sm:text-4xl lg:text-[44px] font-semibold text-white tracking-tight leading-[1.12]">
+                        Yang sering<br>
+                        <span class="text-emerald-400">ditanyakan.</span>
+                    </h2>
+
+                    <p class="mt-4 text-sm sm:text-base text-slate-300 leading-relaxed max-w-md">
+                        Belum menemukan jawabannya? Tanyakan langsung lewat WhatsApp — termasuk untuk permintaan rute khusus atau jadwal mendadak.
+                    </p>
+
+                    <!-- Kartu Kontak WhatsApp -->
+                    <a href="https://wa.me/6281234567890?text=Halo%20Admin,%20saya%20ingin%20bertanya%20seputar%20sewa%20mobil%20di%20BanyuwangiTrans."
+                       target="_blank"
+                       class="mt-8 flex items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl bg-white/5 hover:bg-white/[0.08] border border-white/10 hover:border-emerald-400/40 backdrop-blur-sm transition-all duration-300 group">
+                        <div class="flex items-center gap-3.5">
+                            <span class="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                                </svg>
+                            </span>
+                            <div>
+                                <p class="text-sm font-semibold text-white">Tanya lewat WhatsApp</p>
+                                <p class="text-xs text-slate-400 mt-0.5">+62 812-3456-7890</p>
+                            </div>
+                        </div>
+                        <span class="text-emerald-400 text-base group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden="true">↗</span>
+                    </a>
+                </div>
+
+                <!-- KOLOM KANAN (7 Kolom): Daftar FAQ Bernomor 01-06 -->
+                <div class="lg:col-span-7">
+                    <div class="border-t border-white/10 divide-y divide-white/10">
+
+                        <!-- FAQ 01 (Terbuka Default) -->
+                        <div class="faq-item py-5">
+                            <button type="button" onclick="toggleFaq(0)" aria-expanded="true"
+                                    class="w-full flex items-center justify-between gap-4 text-left cursor-pointer group">
+                                <div class="flex items-center gap-4 min-w-0">
+                                    <span class="text-xs font-semibold text-emerald-400 tabular-nums shrink-0">01</span>
+                                    <span class="text-sm sm:text-base font-semibold text-white group-hover:text-emerald-300 transition-colors">
+                                        Bagaimana cara memesan unit mobil di BanyuwangiTrans?
+                                    </span>
+                                </div>
+                                <span class="faq-icon w-8 h-8 rounded-lg border border-white/15 bg-white/5 text-slate-200 flex items-center justify-center shrink-0 text-sm font-medium transition-colors">−</span>
+                            </button>
+                            <div class="faq-body mt-3 pl-8 pr-2 sm:pr-12 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                Anda cukup memilih unit yang diinginkan lalu menghubungi admin lewat tombol Konsultasi atau WhatsApp dengan menyebutkan tanggal sewa, durasi, serta titik jemput. Admin akan segera mengonfirmasi ketersediaan dan rincian biayanya.
+                            </div>
+                        </div>
+
+                        <!-- FAQ 02 -->
+                        <div class="faq-item py-5">
+                            <button type="button" onclick="toggleFaq(1)" aria-expanded="false"
+                                    class="w-full flex items-center justify-between gap-4 text-left cursor-pointer group">
+                                <div class="flex items-center gap-4 min-w-0">
+                                    <span class="text-xs font-semibold text-emerald-400 tabular-nums shrink-0">02</span>
+                                    <span class="text-sm sm:text-base font-semibold text-white group-hover:text-emerald-300 transition-colors">
+                                        Apakah bisa sewa lepas kunci atau harus dengan driver?
+                                    </span>
+                                </div>
+                                <span class="faq-icon w-8 h-8 rounded-lg border border-white/15 bg-white/5 text-slate-200 flex items-center justify-center shrink-0 text-sm font-medium transition-colors">+</span>
+                            </button>
+                            <div class="faq-body hidden mt-3 pl-8 pr-2 sm:pr-12 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                Untuk unit tertentu seperti Brio/Agya dan Avanza/Xpander tersedia opsi lepas kunci (dengan verifikasi KTP, SIM A, dan tiket perjalanan) maupun dengan driver lokal berpengalaman. Untuk Innova Reborn, Hiace, dan Fortuner/Pajero tersedia paket dengan driver.
+                            </div>
+                        </div>
+
+                        <!-- FAQ 03 -->
+                        <div class="faq-item py-5">
+                            <button type="button" onclick="toggleFaq(2)" aria-expanded="false"
+                                    class="w-full flex items-center justify-between gap-4 text-left cursor-pointer group">
+                                <div class="flex items-center gap-4 min-w-0">
+                                    <span class="text-xs font-semibold text-emerald-400 tabular-nums shrink-0">03</span>
+                                    <span class="text-sm sm:text-base font-semibold text-white group-hover:text-emerald-300 transition-colors">
+                                        Berapa biayanya dan apakah sudah termasuk BBM?
+                                    </span>
+                                </div>
+                                <span class="faq-icon w-8 h-8 rounded-lg border border-white/15 bg-white/5 text-slate-200 flex items-center justify-center shrink-0 text-sm font-medium transition-colors">+</span>
+                            </button>
+                            <div class="faq-body hidden mt-3 pl-8 pr-2 sm:pr-12 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                Harga mulai Rp 300.000/hari untuk unit saja (atau bisa pilih paket All-In Mobil + Driver + BBM sesuai rute wisata Anda). Semua rincian biaya kami sampaikan transparan di awal sebelum keberangkatan.
+                            </div>
+                        </div>
+
+                        <!-- FAQ 04 -->
+                        <div class="faq-item py-5">
+                            <button type="button" onclick="toggleFaq(3)" aria-expanded="false"
+                                    class="w-full flex items-center justify-between gap-4 text-left cursor-pointer group">
+                                <div class="flex items-center gap-4 min-w-0">
+                                    <span class="text-xs font-semibold text-emerald-400 tabular-nums shrink-0">04</span>
+                                    <span class="text-sm sm:text-base font-semibold text-white group-hover:text-emerald-300 transition-colors">
+                                        Area mana saja yang mendapatkan gratis antar-jemput?
+                                    </span>
+                                </div>
+                                <span class="faq-icon w-8 h-8 rounded-lg border border-white/15 bg-white/5 text-slate-200 flex items-center justify-center shrink-0 text-sm font-medium transition-colors">+</span>
+                            </button>
+                            <div class="faq-body hidden mt-3 pl-8 pr-2 sm:pr-12 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                Kami melayani penjemputan gratis di Bandara Blimbingsari (BWX), Stasiun Banyuwangi Kota, Stasiun Ketapang, Pelabuhan Ketapang, serta seluruh hotel di area kota Banyuwangi.
+                            </div>
+                        </div>
+
+                        <!-- FAQ 05 -->
+                        <div class="faq-item py-5">
+                            <button type="button" onclick="toggleFaq(4)" aria-expanded="false"
+                                    class="w-full flex items-center justify-between gap-4 text-left cursor-pointer group">
+                                <div class="flex items-center gap-4 min-w-0">
+                                    <span class="text-xs font-semibold text-emerald-400 tabular-nums shrink-0">05</span>
+                                    <span class="text-sm sm:text-base font-semibold text-white group-hover:text-emerald-300 transition-colors">
+                                        Bagaimana jika jadwal pesawat atau kereta saya terlambat?
+                                    </span>
+                                </div>
+                                <span class="faq-icon w-8 h-8 rounded-lg border border-white/15 bg-white/5 text-slate-200 flex items-center justify-center shrink-0 text-sm font-medium transition-colors">+</span>
+                            </button>
+                            <div class="faq-body hidden mt-3 pl-8 pr-2 sm:pr-12 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                Cukup kabari driver atau admin kami saat ada perubahan jam kedatangan. Driver kami akan memantau jadwal penerbangan/kereta Anda dan menyesuaikan waktu penjemputan tanpa biaya tunggu tambahan yang memberatkan.
+                            </div>
+                        </div>
+
+                        <!-- FAQ 06 -->
+                        <div class="faq-item py-5">
+                            <button type="button" onclick="toggleFaq(5)" aria-expanded="false"
+                                    class="w-full flex items-center justify-between gap-4 text-left cursor-pointer group">
+                                <div class="flex items-center gap-4 min-w-0">
+                                    <span class="text-xs font-semibold text-emerald-400 tabular-nums shrink-0">06</span>
+                                    <span class="text-sm sm:text-base font-semibold text-white group-hover:text-emerald-300 transition-colors">
+                                        Apakah bisa memesan mendadak (H-1) atau custom rute wisata?
+                                    </span>
+                                </div>
+                                <span class="faq-icon w-8 h-8 rounded-lg border border-white/15 bg-white/5 text-slate-200 flex items-center justify-center shrink-0 text-sm font-medium transition-colors">+</span>
+                            </button>
+                            <div class="faq-body hidden mt-3 pl-8 pr-2 sm:pr-12 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                Bisa, selama unit masih tersedia tim kami siap melayani pemesanan mendadak maupun perjalanan dengan rute fleksibel sesuai destinasi pilihan Anda di Banyuwangi.
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="mt-6">
+                        <a href="https://wa.me/6281234567890?text=Halo%20Admin,%20saya%20punya%20pertanyaan%20lain%20seputar%20sewa%20mobil%20BanyuwangiTrans."
+                           target="_blank"
+                           class="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-emerald-400 hover:text-emerald-300 transition-colors">
+                            <span>Masih ada pertanyaan lain? Chat langsung dengan admin</span>
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- CTA TERINTEGRASI DI DALAM SECTION FAQ -->
+            <div class="mt-16 lg:mt-20 relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-600/20 via-slate-900/80 to-emerald-950/90 border border-emerald-400/25 p-7 sm:p-10 shadow-[0_24px_48px_-14px_rgba(0,0,0,0.45)]">
+                <div class="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-emerald-500/20 blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                    <div class="max-w-2xl">
+                        <div class="inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-300">
+                            <span class="w-6 h-px bg-emerald-400"></span>
+                            <span>Siap Berangkat</span>
+                        </div>
+                        <h3 class="mt-3 text-2xl sm:text-3xl font-semibold text-white tracking-tight leading-snug">
+                            Siap Jelajahi Banyuwangi dengan Lebih Nyaman?
+                        </h3>
+                        <p class="mt-2 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            Konsultasikan tanggal perjalanan, pilihan armada, dan rute wisata Anda langsung bersama admin kami—respon cepat 24 jam.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3 shrink-0">
+                        <button type="button" onclick="pesanUnitAktif()"
+                                class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm shadow-lg shadow-emerald-500/25 transition-all cursor-pointer">
+                            <span>Konsultasi via WhatsApp</span>
+                            <span aria-hidden="true">↗</span>
+                        </button>
+                        <a href="#armada"
+                           class="inline-flex items-center justify-center px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm transition-all">
+                            Lihat Armada
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+    <!-- SECTION FAQ END -->
+
+    <!-- FOOTER START -->
+    <footer class="relative overflow-hidden bg-gradient-to-b from-slate-950 via-slate-950 to-emerald-950/80 text-slate-300 pt-14 pb-8">
+        <!-- Gradasi Ambient Tipis di Tengah-Bawah (Tidak Memotong Tepi Atas) -->
+        <div class="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_65%_45%_at_50%_75%,rgba(16,185,129,0.10),transparent_70%)]"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+
+                <!-- Kolom 1: Brand & Deskripsi -->
+                <div class="lg:col-span-4">
+                    <a href="#heroParallaxStage" class="inline-flex items-center gap-2.5 group">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shadow-emerald-600/30 group-hover:bg-emerald-500 transition-colors">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 17h.01M16 17h.01M3 11l1.5-4.5A2 2 0 016.4 5h11.2a2 2 0 011.9 1.5L21 11m-18 0v6a1 1 0 001 1h1a1 1 0 001-1v-1h12v1a1 1 0 001 1h1a1 1 0 001-1v-6m-18 0h18" />
+                            </svg>
+                        </span>
+                        <span class="text-lg font-semibold tracking-tight text-white">
+                            Banyuwangi<span class="text-emerald-400">Trans</span>
+                        </span>
+                    </a>
+
+                    <p class="mt-4 text-xs sm:text-sm text-slate-400 leading-relaxed max-w-sm">
+                        Partner perjalanan terpercaya untuk sewa mobil harian, antar-jemput Bandara BWX &amp; Stasiun, serta wisata alam Banyuwangi dengan unit terawat.
+                    </p>
+
+                    <div class="mt-5 inline-flex items-center gap-2 text-xs font-medium text-emerald-300">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>Layanan Aktif 24 Jam • Banyuwangi</span>
+                    </div>
+                </div>
+
+                <!-- Kolom 2: Navigasi Halaman -->
+                <div class="lg:col-span-2">
+                    <h4 class="text-xs font-semibold uppercase tracking-[0.16em] text-white">Navigasi</h4>
+                    <ul class="mt-4 space-y-2.5 text-xs sm:text-sm">
+                        <li><a href="#heroParallaxStage" class="text-slate-400 hover:text-emerald-400 transition-colors">Beranda</a></li>
+                        <li><a href="#armada" class="text-slate-400 hover:text-emerald-400 transition-colors">Armada</a></li>
+                        <li><a href="#keunggulan" class="text-slate-400 hover:text-emerald-400 transition-colors">Keunggulan</a></li>
+                        <li><a href="#destinasi" class="text-slate-400 hover:text-emerald-400 transition-colors">Destinasi</a></li>
+                        <li><a href="#cara-sewa" class="text-slate-400 hover:text-emerald-400 transition-colors">Cara Sewa</a></li>
+                        <li><a href="#artikel" class="text-slate-400 hover:text-emerald-400 transition-colors">Artikel</a></li>
+                        <li><a href="#faq" class="text-slate-400 hover:text-emerald-400 transition-colors">FAQ</a></li>
+                    </ul>
+                </div>
+
+                <!-- Kolom 3: Layanan & Titik Jemput -->
+                <div class="lg:col-span-3">
+                    <h4 class="text-xs font-semibold uppercase tracking-[0.16em] text-white">Layanan &amp; Jemput</h4>
+                    <ul class="mt-4 space-y-2.5 text-xs sm:text-sm text-slate-400">
+                        <li>Sewa Mobil + Driver Lokal</li>
+                        <li>Sewa Harian Lepas Kunci</li>
+                        <li>Antar-Jemput Bandara BWX</li>
+                        <li>Stasiun Ketapang &amp; Kota</li>
+                        <li>Trip Kawah Ijen, Baluran &amp; Selatan</li>
+                    </ul>
+                </div>
+
+                <!-- Kolom 4: Kontak Cepat -->
+                <div class="lg:col-span-3">
+                    <h4 class="text-xs font-semibold uppercase tracking-[0.16em] text-white">Kontak Admin</h4>
+                    <div class="mt-4 space-y-3 text-xs sm:text-sm">
+                        <div>
+                            <p class="text-slate-500 text-[11px] uppercase tracking-wider">WhatsApp 24 Jam</p>
+                            <a href="https://wa.me/6281234567890" target="_blank" class="mt-0.5 inline-block font-semibold text-emerald-400 hover:text-emerald-300 transition-colors">
+                                +62 812-3456-7890
+                            </a>
+                        </div>
+                        <div>
+                            <p class="text-slate-500 text-[11px] uppercase tracking-wider">Area Operasional</p>
+                            <p class="mt-0.5 text-slate-300">Kota Banyuwangi, Jawa Timur</p>
+                        </div>
+                        <div class="pt-1">
+                            <button type="button" onclick="pesanUnitAktif()"
+                                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-emerald-500 hover:text-slate-950 border border-white/10 text-white text-xs font-semibold transition-all cursor-pointer">
+                                <span>Chat Admin Sekarang</span>
+                                <span aria-hidden="true">↗</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Bottom Bar -->
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+                <p>&copy; 2026 BanyuwangiTrans. All rights reserved.</p>
+                <a href="#heroParallaxStage" class="inline-flex items-center gap-1.5 text-slate-400 hover:text-emerald-400 transition-colors">
+                    <span>Kembali ke Atas</span>
+                    <span aria-hidden="true">↑</span>
+                </a>
+            </div>
+
+        </div>
+    </footer>
+    <!-- FOOTER END -->
+
+    <script>
+        // 1. Center-Focus Carousel Armada (1 Aktif di Tengah, 2 di Belakang, Mendukung 3+ Mobil, Navigasi Dot & Swipe)
+        const slides = Array.from(document.querySelectorAll('.car-slide'));
+        const dotsContainer = document.getElementById('armadaDots');
+        dotsContainer.innerHTML = slides.map((slide, i) => `
+            <button type="button"
+                    class="armada-dot w-2.5 h-2.5 rounded-full bg-slate-300 hover:bg-emerald-300 transition-all duration-300 cursor-pointer"
+                    data-index="${i}"
+                    aria-label="Pilih ${slide.dataset.unit || 'Unit ' + (i + 1)}"></button>
+        `).join('');
+        const dots = Array.from(dotsContainer.querySelectorAll('.armada-dot'));
+        const carouselEl = document.getElementById('armadaCarousel');
+        let activeIndex = 1; // Default: Innova Reborn di tengah
+        let autoSlideTimer = null;
+
+        function setCarouselSlide(index, syncForm = true) {
+            const total = slides.length;
+            activeIndex = ((index % total) + total) % total;
+            const leftIndex = (activeIndex - 1 + total) % total;
+            const rightIndex = (activeIndex + 1) % total;
+
+            slides.forEach((slide, i) => {
+                slide.classList.remove('is-center', 'is-left', 'is-right', 'is-far-left', 'is-far-right');
+                if (i === activeIndex) {
+                    slide.classList.add('is-center');
+                } else if (i === leftIndex) {
+                    slide.classList.add('is-left');
+                } else if (i === rightIndex) {
+                    slide.classList.add('is-right');
+                } else {
+                    const offset = (i - activeIndex + total) % total;
+                    slide.classList.add(offset > total / 2 ? 'is-far-left' : 'is-far-right');
+                }
+            });
+
+            dots.forEach((dot, i) => {
+                if (i === activeIndex) {
+                    dot.classList.remove('w-2.5', 'bg-slate-300', 'hover:bg-emerald-300');
+                    dot.classList.add('w-8', 'bg-emerald-600');
+                } else {
+                    dot.classList.remove('w-8', 'bg-emerald-600');
+                    dot.classList.add('w-2.5', 'bg-slate-300', 'hover:bg-emerald-300');
+                }
+            });
+
+            updateSidePanels(activeIndex);
+
+            if (syncForm) {
+                const namaUnit = slides[activeIndex]?.dataset.unit;
+                if (namaUnit) pilihMobilCepat(namaUnit);
+            }
+        }
+
+        function resetAutoSlide() {
+            clearInterval(autoSlideTimer);
+            autoSlideTimer = setInterval(() => {
+                setCarouselSlide(activeIndex + 1, false);
+            }, 5000);
+        }
+
+        // Klik mobil di samping untuk memajukannya ke tengah, atau klik mobil tengah untuk pilih unit
+        slides.forEach((slide) => {
+            slide.addEventListener('click', () => {
+                const idx = Number(slide.dataset.index);
+                if (idx !== activeIndex) {
+                    setCarouselSlide(idx, true);
+                } else {
+                    pilihMobilCepat(slide.dataset.unit);
+                }
+                resetAutoSlide();
+            });
+        });
+
+        // Klik dot untuk pindah slide
+        dots.forEach((dot) => {
+            dot.addEventListener('click', () => {
+                setCarouselSlide(Number(dot.dataset.index), true);
+                resetAutoSlide();
+            });
+        });
+
+        // Dukungan swipe sentuh untuk mobile
+        let touchStartX = 0;
+        carouselEl.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        carouselEl.addEventListener('touchend', (e) => {
+            const diff = e.changedTouches[0].screenX - touchStartX;
+            if (Math.abs(diff) > 40) {
+                setCarouselSlide(diff < 0 ? activeIndex + 1 : activeIndex - 1, true);
+                resetAutoSlide();
+            }
+        }, { passive: true });
+
+        // Jeda auto-slide saat kursor berada di atas area carousel
+        carouselEl.addEventListener('mouseenter', () => clearInterval(autoSlideTimer));
+        carouselEl.addEventListener('mouseleave', resetAutoSlide);
+
+        // 1b. Sinkronisasi Panel Kiri (Spesifikasi) & Kanan (Keunggulan) dengan Unit Aktif
+        const unitSideData = [
+            {
+                badge: "Avanza / Xpander",
+                transmisi: "Matic / Manual",
+                bagasi: "3 Koper",
+                ac: "Double Blower",
+                layanan: "Lepas Kunci / Driver",
+                highlights: [
+                    "Irit BBM untuk keliling kota",
+                    "Lincah menuju Savana Baluran",
+                    "Free jemput Bandara / Stasiun"
+                ],
+                tagline: "✓ Hemat untuk trip harian & pasangan"
+            },
+            {
+                badge: "Innova Reborn",
+                transmisi: "Matic / Manual",
+                bagasi: "4 Koper Besar",
+                ac: "Double Blower",
+                layanan: "Driver Lokal",
+                highlights: [
+                    "Tangguh di tanjakan Kawah Ijen",
+                    "Kabin senyap & suspensi empuk",
+                    "Free jemput Bandara BWX"
+                ],
+                tagline: "★ Pilihan favorit wisatawan keluarga"
+            },
+            {
+                badge: "Hiace / Premio",
+                transmisi: "Manual Diesel",
+                bagasi: "Luas (Rombongan)",
+                ac: "Individual Louver",
+                layanan: "Driver + BBM",
+                highlights: [
+                    "Ideal keluarga besar & kantor",
+                    "Kabin tinggi, lega & nyaman",
+                    "Siap trip seharian Banyuwangi"
+                ],
+                tagline: "✓ Solusi praktis rombongan hingga 14 seat"
+            },
+            {
+                badge: "Brio / Agya",
+                transmisi: "Matic / Manual",
+                bagasi: "2 Koper Kabin",
+                ac: "Single Blower",
+                layanan: "Lepas Kunci / Driver",
+                highlights: [
+                    "Paling hemat & lincah di jalan kota",
+                    "Mudah parkir di area wisata",
+                    "Cocok untuk solo atau berdua"
+                ],
+                tagline: "✓ Pilihan ekonomis untuk keliling Banyuwangi"
+            },
+            {
+                badge: "Fortuner / Pajero",
+                transmisi: "Matic 4x2 / 4x4",
+                bagasi: "4 Koper Besar",
+                ac: "Dual Zone + Rear",
+                layanan: "Driver VIP",
+                highlights: [
+                    "Performa tangguh segala medan",
+                    "Tampilan gagah untuk tamu VIP",
+                    "Nyaman perjalanan jauh & Ijen"
+                ],
+                tagline: "★ Unit premium untuk perjalanan eksklusif"
+            }
+        ];
+
+        function updateSidePanels(idx) {
+            const data = unitSideData[idx];
+            if (!data) return;
+
+            const badgeEl = document.getElementById('specUnitBadge');
+            const transmisiEl = document.getElementById('specTransmisi');
+            const bagasiEl = document.getElementById('specBagasi');
+            const acEl = document.getElementById('specAc');
+            const layananEl = document.getElementById('specLayanan');
+            const listEl = document.getElementById('unitHighlightList');
+            const taglineEl = document.getElementById('unitTagline');
+
+            if (badgeEl) badgeEl.textContent = data.badge;
+            if (transmisiEl) transmisiEl.textContent = data.transmisi;
+            if (bagasiEl) bagasiEl.textContent = data.bagasi;
+            if (acEl) acEl.textContent = data.ac;
+            if (layananEl) layananEl.textContent = data.layanan;
+            if (taglineEl) taglineEl.textContent = data.tagline;
+
+            if (listEl) {
+                listEl.innerHTML = data.highlights.map(item => `
+                    <li class="flex items-center gap-2">
+                        <span class="text-emerald-600 font-bold">✓</span>
+                        <span>${item}</span>
+                    </li>
+                `).join('');
+            }
+        }
+
+        setCarouselSlide(activeIndex, false);
+        resetAutoSlide();
+
+        // 2. Konsultasi Langsung Unit yang Sedang Aktif di Tengah Carousel via WhatsApp
+        function pesanUnitAktif() {
+            const phone = "6281234567890"; // Ganti dengan nomor WhatsApp admin Anda
+            const unitAktif = slides[activeIndex]?.dataset.unit || "Armada Sewa Mobil";
+            const text = `Halo Admin, saya ingin konsultasi sewa unit:%0A` +
+                         `• *Unit:* ${unitAktif}%0A%0A` +
+                         `Mohon info ketersediaan & jadwalnya, terima kasih.`;
+
+            window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
+        }
+
+        // 3. Klik Gambar Mobil Langsung Memilih Unit di Form Bawah (jika tersedia)
+        function pilihMobilCepat(namaUnit) {
+            const selectBox = document.getElementById('pilihanUtama');
+            if (!selectBox) return;
+            selectBox.value = namaUnit;
+            
+            // Beri efek sorotan singkat pada dropdown agar pengguna sadar pilihannya berubah
+            selectBox.classList.add('ring-2', 'ring-emerald-500', 'bg-emerald-50');
+            setTimeout(() => {
+                selectBox.classList.remove('ring-2', 'ring-emerald-500', 'bg-emerald-50');
+            }, 800);
+        }
+
+        // 2. Kirim Pesanan ke WhatsApp
+        function kirimBookingKonsep3(e) {
+            e.preventDefault();
+            const phone = "6281234567890"; // Ganti dengan nomor WhatsApp admin Anda
+            const pilihan = document.getElementById('pilihanUtama').value;
+            const tanggal = document.getElementById('tanggalKonsep3').value;
+            const jemput = document.getElementById('jemputKonsep3').value;
+
+            const text = `Halo Admin, saya ingin reservasi dari website:%0A` +
+                         `• *Pilihan:* ${pilihan}%0A` +
+                         `• *Tanggal:* ${tanggal}%0A` +
+                         `• *Titik Jemput:* ${jemput}%0A%0A` +
+                         `Mohon info ketersediaan & rincian biayanya, terima kasih.`;
+
+            window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
+        }
+
+        // 4. Kontrol Mobile Off-Canvas Full-Width
+        const mobileOffcanvas = document.getElementById('mobileOffcanvas');
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+
+        function openMobileMenu() {
+            mobileOffcanvas.classList.remove('translate-x-full');
+            mobileOffcanvas.classList.add('translate-x-0');
+            mobileOffcanvas.setAttribute('aria-hidden', 'false');
+            mobileMenuBtn.setAttribute('aria-expanded', 'true');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeMobileMenu() {
+            mobileOffcanvas.classList.remove('translate-x-0');
+            mobileOffcanvas.classList.add('translate-x-full');
+            mobileOffcanvas.setAttribute('aria-hidden', 'true');
+            mobileMenuBtn.setAttribute('aria-expanded', 'false');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && mobileOffcanvas.getAttribute('aria-hidden') === 'false') {
+                closeMobileMenu();
+            }
+        });
+
+        // 5. Accordion FAQ (Tanya Jawab)
+        function toggleFaq(index) {
+            const items = document.querySelectorAll('.faq-item');
+            items.forEach((item, i) => {
+                const btn = item.querySelector('button');
+                const body = item.querySelector('.faq-body');
+                const icon = item.querySelector('.faq-icon');
+                const isTarget = i === index;
+                const willOpen = isTarget && body.classList.contains('hidden');
+
+                if (isTarget && willOpen) {
+                    body.classList.remove('hidden');
+                    btn.setAttribute('aria-expanded', 'true');
+                    icon.textContent = '−';
+                } else {
+                    body.classList.add('hidden');
+                    btn.setAttribute('aria-expanded', 'false');
+                    icon.textContent = '+';
+                }
+            });
+        }
+
+        // 6. Header Transparan di Awal & Fade-In Background saat Scroll
+        const mainHeader = document.getElementById('mainHeader');
+        function updateHeaderOnScroll() {
+            if (!mainHeader) return;
+            const scrolled = window.scrollY > 24;
+            mainHeader.classList.toggle('bg-transparent', !scrolled);
+            mainHeader.classList.toggle('border-transparent', !scrolled);
+            mainHeader.classList.toggle('bg-white/85', scrolled);
+            mainHeader.classList.toggle('backdrop-blur-md', scrolled);
+            mainHeader.classList.toggle('border-slate-200/70', scrolled);
+            mainHeader.classList.toggle('shadow-[0_10px_30px_-15px_rgba(15,23,42,0.12)]', scrolled);
+        }
+        window.addEventListener('scroll', updateHeaderOnScroll, { passive: true });
+        updateHeaderOnScroll();
+    </script>
+</body>
+</html>
